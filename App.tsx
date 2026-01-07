@@ -6,7 +6,7 @@ import { ConnectionStatus, Task } from './types';
 import { createBlob, decode, decodeAudioData } from './utils/audioUtils';
 import { taskService } from './services/taskService';
 
-const MODEL_NAME = 'gemini-2.5-flash-native-audio-preview-09-2025';
+const MODEL_NAME = 'gemini-2.5-flash-native-audio-preview-12-2025';
 const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
 
 const App: React.FC = () => {
@@ -55,7 +55,7 @@ const App: React.FC = () => {
           triggerAlarm(task);
         }
       });
-    }, 2000); // Check more frequently (every 2s)
+    }, 2000); 
 
     return () => clearInterval(interval);
   }, [tasks]);
@@ -63,7 +63,9 @@ const App: React.FC = () => {
   const speakReminder = async (taskText: string) => {
     try {
       setIsAiSpeakingReminder(true);
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+      const apiKey = process.env.API_KEY;
+      if (!apiKey) throw new Error("API Key missing");
+      const ai = new GoogleGenAI({ apiKey });
       
       const response = await ai.models.generateContent({
         model: TTS_MODEL,
@@ -106,15 +108,12 @@ const App: React.FC = () => {
   const triggerAlarm = (task: Task) => {
     taskService.markAlarmTriggered(task.id);
     
-    // 1. Play chime sound
     if (chimeAudioRef.current) {
       chimeAudioRef.current.play().catch(() => {});
     }
 
-    // 2. Make the AI talk
     speakReminder(task.text);
 
-    // 3. Show Notification
     if ("Notification" in window && Notification.permission === "granted") {
       new Notification("Zest Reminder", {
         body: `Time to focus: ${task.text}`,
@@ -122,7 +121,6 @@ const App: React.FC = () => {
       });
     }
 
-    // 4. Haptic Feedback
     if ("vibrate" in navigator) {
       navigator.vibrate([200, 100, 200]);
     }
@@ -159,7 +157,9 @@ const App: React.FC = () => {
       setStatus(ConnectionStatus.CONNECTING);
       setIsMuted(false);
       
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+      const apiKey = process.env.API_KEY;
+      if (!apiKey) throw new Error("API Key missing");
+      const ai = new GoogleGenAI({ apiKey });
       
       if (!audioContextRef.current) {
         audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });
@@ -272,6 +272,7 @@ const App: React.FC = () => {
 
       sessionRef.current = await sessionPromise;
     } catch (err) {
+      console.error("Connection failed:", err);
       setStatus(ConnectionStatus.ERROR);
     }
   };
