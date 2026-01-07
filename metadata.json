@@ -1,0 +1,7 @@
+{
+  "name": "Zest: Your Calm Accountability Partner",
+  "description": "A supportive voice-only companion helping you build discipline, complete tasks, and stay strong in your personal journey.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

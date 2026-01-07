@@ -1,0 +1,18 @@
+
+{
+  "name": "Zest: Accountability Partner",
+  "short_name": "Zest",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#05050a",
+  "theme_color": "#05050a",
+  "description": "Voice-only daily task accountability companion.",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3050/3050525.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
